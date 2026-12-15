@@ -52,6 +52,8 @@ flowchart LR
 
 ### 1. Dual-Branch PyTorch Classifiers (`app/models/*.py`)
 
+![Dual-Branch ResNet18 and Custom CNN Fusion Architecture](docs/assets/model-architecture.png)
+
 All four condition classifiers share the same dual-branch ResNet18 + custom CNN design:
 
 - **ResNet18 Freezing & Fine-Tuning**:
