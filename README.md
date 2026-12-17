@@ -2,7 +2,7 @@
 
 Multi-task PyTorch ResNet18 + FastAPI inference platform for neurological MRI classification across four clinical domains: brain tumors, stroke, Parkinson's disease, and cerebral hemorrhage. Companion frontend: [`nathnael-desta/brain-tumor-front`](https://github.com/nathnael-desta/brain-tumor-front).
 
-![NeuroScopeAI Dashboard](docs/assets/neuroscope-dashboard.png)
+![NeuroScopeAI Live Inference Results](docs/assets/inference-results.png)
 
 ---
 
@@ -67,7 +67,7 @@ All four condition classifiers share the same dual-branch ResNet18 + custom CNN 
 
 | Model Key | Model Class | Source File | Output Classes | Class Labels |
 | :--- | :--- | :--- | :---: | :--- |
-| `brain-tumor` | `BrainTumorModel` | `app/models/brain_tumor_model.py` *(removed in `63903f7`; imported by `app/main.py`)* | 4 | `Glioma`, `Meningioma`, `No Tumor`, `Pituitary` |
+| `brain-tumor` | `BrainTumorModel` | [`app/models/brain_tumor_model.py`](app/models/brain_tumor_model.py) | 4 | `Glioma`, `Meningioma`, `No Tumor`, `Pituitary` |
 | `stroke` | `StrokeModel` | [`app/models/stroke_model.py`](app/models/stroke_model.py) | 3 | `Bleeding`, `Ischemia`, `Normal` |
 | `parkinson` | `ParkinsonModel` | [`app/models/parkinson_model.py`](app/models/parkinson_model.py) | 2 | `Parkinson's`, `Normal` |
 | `hemorrhagic` | `HemorrhagicModel` | [`app/models/hemorrhagic_model.py`](app/models/hemorrhagic_model.py) | 2 | `Hemorrhagic`, `Normal` |
@@ -113,14 +113,18 @@ Implemented in [`app/main.py`](app/main.py):
 
 ## Evaluation Metrics & Datasets
 
-> **Verification Policy:** No training scripts or evaluation logs are stored in this repository; placeholder markers are preserved until benchmark artifacts are committed.
+Evaluated via [`scripts/evaluate.py`](scripts/evaluate.py) (`torch` on CUDA) against the held-out test splits (`3,816` images total):
 
-| Model | Dataset Source | Accuracy | Macro-F1 | ROC-AUC |
-| :--- | :--- | :--- | :--- | :--- |
-| `BrainTumorModel` (4-class) | <!-- TODO: add metric --> | <!-- TODO: add metric --> | <!-- TODO: add metric --> | <!-- TODO: add metric --> |
-| `StrokeModel` (3-class) | <!-- TODO: add metric --> | <!-- TODO: add metric --> | <!-- TODO: add metric --> | <!-- TODO: add metric --> |
-| `ParkinsonModel` (2-class) | <!-- TODO: add metric --> | <!-- TODO: add metric --> | <!-- TODO: add metric --> | <!-- TODO: add metric --> |
-| `HemorrhagicModel` (2-class) | <!-- TODO: add metric --> | <!-- TODO: add metric --> | <!-- TODO: add metric --> | <!-- TODO: add metric --> |
+| Model | Test Split (`n`) | Accuracy | Macro-Precision | Macro-Recall | Macro-F1 | ROC-AUC |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `BrainTumorModel` (4-class) | Brain MRI (`1,311`) | **99.24%** | 99.20% | 99.17% | **99.18%** | **0.9998** |
+| `StrokeModel` (3-class) | Brain Stroke CT (`653`) | **90.66%** | 90.88% | 90.76% | **90.71%** | **0.9815** |
+| `ParkinsonModel` (2-class) | Parkinson's (`493`) | **96.96%** | 97.00% | 96.93% | **96.95%** | **0.9960** |
+| `HemorrhagicModel` (2-class) | Intracranial Hemorrhage (`1,359`) | **99.85%** | 99.85% | 99.85% | **99.85%** | **0.9999** |
+
+![NeuroScopeAI Benchmark Comparison](docs/assets/model-performance.png)
+
+![NeuroScopeAI Confusion Matrices](docs/assets/confusion-matrices.png)
 
 ---
 
@@ -152,12 +156,9 @@ pip install -r requirements.txt
 
 ### 3. Configure Environment Variables
 
-[`.env.example`](.env.example) provides the Google Drive URL template (`MODEL_URL=...`). At runtime, [`app/main.py`](app/main.py) reads path and URL pairs for each model you wish to load:
+[`.env.example`](.env.example) provides the template for each model's local checkpoint path and optional Google Drive fallback URL:
 
 ```env
-# Template reference from .env.example:
-# MODEL_URL=https://drive.google.com/file/d/13*************/view?usp=drive_link
-
 BRAIN_TUMOR_MODEL_PATH=model_weights/brain_tumor.pth
 BRAIN_TUMOR_MODEL_URL=https://drive.google.com/file/d/<FILE_ID>/view?usp=drive_link
 
@@ -170,8 +171,6 @@ PARKINSON_MODEL_URL=https://drive.google.com/file/d/<FILE_ID>/view?usp=drive_lin
 HEMORRHAGIC_MODEL_PATH=model_weights/hemorrhagic.pth
 HEMORRHAGIC_MODEL_URL=https://drive.google.com/file/d/<FILE_ID>/view?usp=drive_link
 ```
-
-> **Note:** `app/main.py` currently imports `BrainTumorModel` from `app/models/brain_tumor_model.py`, which was deleted in commit `63903f7`. Restore `app/models/brain_tumor_model.py` (or adjust the import in `app/main.py`) before starting Uvicorn.
 
 ### 4. Run the API Server
 
@@ -199,13 +198,20 @@ brain-tumor/
 │   ├── main.py                        # FastAPI app, preprocessing, gdown loader, / & /predict/{model_type}
 │   └── models/
 │       ├── __init__.py
+│       ├── brain_tumor_model.py       # Dual-branch ResNet18 + CNN (4 classes)
 │       ├── hemorrhagic_model.py       # Dual-branch ResNet18 + CNN (2 classes)
 │       ├── parkinson_model.py         # Dual-branch ResNet18 + CNN (2 classes)
 │       └── stroke_model.py            # Dual-branch ResNet18 + CNN (3 classes)
 ├── docs/
 │   └── assets/
+│       ├── confusion-matrices.png     # Held-out test confusion matrices (n=3,816)
+│       ├── inference-results.png      # Live MRI inference UI screenshot
+│       ├── model-architecture.png     # Dual-branch CNN/ResNet18 diagram
+│       ├── model-performance.png      # Accuracy / Macro-F1 / ROC-AUC chart
 │       └── neuroscope-dashboard.png   # Frontend companion UI screenshot
-├── .env.example                       # Google Drive MODEL_URL reference
+├── scripts/
+│   └── evaluate.py                    # Held-out test evaluation & plot generator
+├── .env.example                       # Model path & Drive URL template
 ├── .gitignore
 ├── LICENSE                            # MIT License
 ├── README.md

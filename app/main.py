@@ -122,7 +122,7 @@ print(f"Available models: {list(models.keys())}")
 class_names = {
     "brain-tumor": ['Glioma', 'Meningioma', 'No Tumor', 'Pituitary'],
     "stroke": ['Bleeding', 'Ischemia', 'Normal'],
-    "parkinson": ["Parkinson's", "Normal"],
+    "parkinson": ["Normal", "Parkinson's"],
     "hemorrhagic": ["Hemorrhagic", "Normal"],
 }
 
