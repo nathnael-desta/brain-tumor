@@ -8,7 +8,7 @@ from torchvision import models
 class ParkinsonModel(nn.Module):
     """
     Model for classifying Parkinson's presence into 2 classes:
-    Parkinson's, Normal.
+    Normal, Parkinson's.
     """
     def __init__(self):
         super(ParkinsonModel, self).__init__()

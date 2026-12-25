@@ -1,6 +1,6 @@
-# NeuroScopeAI — Neurological MRI Classification API
+# NeuroScopeAI — Neurological MRI & CT Classification API
 
-Multi-task PyTorch ResNet18 + FastAPI inference platform for neurological MRI classification across four clinical domains: brain tumors, stroke, Parkinson's disease, and cerebral hemorrhage. Companion frontend: [`nathnael-desta/brain-tumor-front`](https://github.com/nathnael-desta/brain-tumor-front).
+Multi-task PyTorch ResNet18 + FastAPI inference platform for neurological MRI and CT classification across four clinical domains: brain tumors (MRI), stroke (CT), Parkinson's disease, and cerebral hemorrhage (CT). Companion frontend: [`nathnael-desta/brain-tumor-front`](https://github.com/nathnael-desta/brain-tumor-front).
 
 ![NeuroScopeAI Live Inference Results](docs/assets/inference-results.png)
 
@@ -8,7 +8,7 @@ Multi-task PyTorch ResNet18 + FastAPI inference platform for neurological MRI cl
 
 ## Problem & Approach
 
-Radiological triage of neurological emergencies and neurodegenerative conditions requires distinguishing subtle structural and vascular patterns across heterogeneous MRI scans—often under tight turnaround constraints. **NeuroScopeAI** exposes four dedicated image-classification models behind a unified FastAPI inference service so a single web interface can route uploaded scans to condition-specific classifiers.
+Radiological triage of neurological emergencies and neurodegenerative conditions requires distinguishing subtle structural and vascular patterns across heterogeneous MRI and CT scans—often under tight turnaround constraints. **NeuroScopeAI** exposes four dedicated image-classification models behind a unified FastAPI inference service so a single web interface can route uploaded scans to condition-specific classifiers.
 
 Instead of relying solely on a standard off-the-shelf backbone, each classifier (`StrokeModel`, `HemorrhagicModel`, `ParkinsonModel`, and `BrainTumorModel`) uses a **dual-branch hybrid architecture**:
 
@@ -69,7 +69,7 @@ All four condition classifiers share the same dual-branch ResNet18 + custom CNN 
 | :--- | :--- | :--- | :---: | :--- |
 | `brain-tumor` | `BrainTumorModel` | [`app/models/brain_tumor_model.py`](app/models/brain_tumor_model.py) | 4 | `Glioma`, `Meningioma`, `No Tumor`, `Pituitary` |
 | `stroke` | `StrokeModel` | [`app/models/stroke_model.py`](app/models/stroke_model.py) | 3 | `Bleeding`, `Ischemia`, `Normal` |
-| `parkinson` | `ParkinsonModel` | [`app/models/parkinson_model.py`](app/models/parkinson_model.py) | 2 | `Parkinson's`, `Normal` |
+| `parkinson` | `ParkinsonModel` | [`app/models/parkinson_model.py`](app/models/parkinson_model.py) | 2 | `Normal`, `Parkinson's` |
 | `hemorrhagic` | `HemorrhagicModel` | [`app/models/hemorrhagic_model.py`](app/models/hemorrhagic_model.py) | 2 | `Hemorrhagic`, `Normal` |
 
 ### 2. Input Preprocessing & Inference Pipeline (`app/main.py`)
